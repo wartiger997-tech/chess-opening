@@ -74,6 +74,7 @@ const SCHEMA = `
 		email TEXT UNIQUE NOT NULL,
 		password_hash TEXT NOT NULL,
 		display_name TEXT NOT NULL,
+		plan TEXT NOT NULL DEFAULT 'free',
 		created_at BIGINT NOT NULL
 	);
 	CREATE TABLE IF NOT EXISTS sessions (
@@ -147,6 +148,7 @@ export async function ensureSeeded() {
 
 async function seed() {
 	await db.exec(SCHEMA);
+	await db.exec("ALTER TABLE users ADD COLUMN IF NOT EXISTS plan TEXT NOT NULL DEFAULT 'free'");
 	const row = await db.prepare('SELECT COUNT(*)::int AS n FROM courses').get();
 	if (row.n > 0) return;
 

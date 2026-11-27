@@ -90,8 +90,8 @@
 			<div class="card p-5">
 				<h2 class="text-lg font-black">Membership</h2>
 				<div class="mt-3 rounded-xl border border-[#1d4ed8]/30 bg-[#1d4ed8]/10 p-4">
-					<p class="text-sm font-black text-white">{data.user ? 'Trial member' : 'Guest player'}</p>
-					<p class="mt-1 text-xs text-[#bfdbfe]">{data.user ? 'Full access for 7 days. No payment today.' : 'Create an account to sync progress across devices.'}</p>
+					<p class="text-sm font-black text-white">{data.user ? (data.user.plan === 'lifetime' ? 'Lifetime member' : 'Trial member') : 'Guest player'}</p>
+					<p class="mt-1 text-xs text-[#bfdbfe]">{data.user ? (data.user.plan === 'lifetime' ? 'Full lifetime access to every course and feature.' : 'Full access for 7 days. No payment today.') : 'Create an account to sync progress across devices.'}</p>
 				</div>
 				<a href={data.user ? '/plans' : '/signup'} class="btn btn-primary mt-4 h-10 w-full text-xs">{data.user ? 'View plans' : 'Start free trial'}</a>
 			</div>

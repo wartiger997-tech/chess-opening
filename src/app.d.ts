@@ -4,6 +4,7 @@ declare namespace App {
 			id: string;
 			email: string;
 			displayName: string;
+			plan: string;
 		} | null;
 		visitorId: string;
 	}

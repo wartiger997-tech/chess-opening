@@ -34,21 +34,21 @@ export async function userForToken(token) {
 	if (!token) return null;
 	const tokenHash = createHash('sha256').update(token).digest('hex');
 	const row = await db.prepare(`
-		SELECT u.id, u.email, u.display_name FROM sessions s
+		SELECT u.id, u.email, u.display_name, u.plan FROM sessions s
 		JOIN users u ON u.id = s.user_id
 		WHERE s.token_hash = $1 AND s.expires_at > $2
 	`).get(tokenHash, Math.floor(Date.now() / 1000));
-	return row ? { id: row.id, email: row.email, displayName: row.display_name } : null;
+	return row ? { id: row.id, email: row.email, displayName: row.display_name, plan: row.plan || 'free' } : null;
 }
 
-export async function createUser(email, password, displayName) {
+export async function createUser(email, password, displayName, plan = 'free') {
 	const id = `u_${randomBytes(8).toString('hex')}`;
 	const hash = hashPassword(password);
 	const cleanEmail = email.toLowerCase().trim();
 	const cleanName = displayName.trim();
-	await db.prepare('INSERT INTO users (id, email, password_hash, display_name, created_at) VALUES ($1, $2, $3, $4, $5)')
-		.run(id, cleanEmail, hash, cleanName, Date.now());
-	return { id, email: cleanEmail, displayName: cleanName };
+	await db.prepare('INSERT INTO users (id, email, password_hash, display_name, plan, created_at) VALUES ($1, $2, $3, $4, $5, $6)')
+		.run(id, cleanEmail, hash, cleanName, plan, Date.now());
+	return { id, email: cleanEmail, displayName: cleanName, plan };
 }
 
 export async function findUser(email) {

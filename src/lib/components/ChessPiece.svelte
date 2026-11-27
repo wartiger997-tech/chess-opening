@@ -2,9 +2,9 @@
 	let { type = 'p', color = 'w', class: cls = '' } = $props();
 	const white = color === 'w';
 	const gradId = `pc-${color}`;
-	const stroke = white ? '#64748b' : '#94a3b8';
-	const detail = white ? '#ffffff' : '#94a3b8';
-	const shade = white ? '#94a3b8' : '#020617';
+	const stroke = white ? '#6b7280' : '#8a8a8a';
+	const detail = white ? '#ffffff' : '#a3a3a3';
+	const shade = white ? '#94a3b8' : '#000000';
 </script>
 
 <svg
@@ -21,9 +21,9 @@
 				<stop offset="0.55" stop-color="#f1f5f9" />
 				<stop offset="1" stop-color="#cbd5e1" />
 			{:else}
-				<stop stop-color="#475569" />
-				<stop offset="0.55" stop-color="#1e293b" />
-				<stop offset="1" stop-color="#020617" />
+				<stop stop-color="#4a4a4a" />
+				<stop offset="0.55" stop-color="#262626" />
+				<stop offset="1" stop-color="#0a0a0a" />
 			{/if}
 		</linearGradient>
 		<linearGradient id={`${gradId}-base`} x1="12" y1="32" x2="34" y2="38" gradientUnits="userSpaceOnUse">
@@ -31,8 +31,8 @@
 				<stop stop-color="#e2e8f0" />
 				<stop offset="1" stop-color="#94a3b8" />
 			{:else}
-				<stop stop-color="#334155" />
-				<stop offset="1" stop-color="#0f172a" />
+				<stop stop-color="#3f3f3f" />
+				<stop offset="1" stop-color="#111111" />
 			{/if}
 		</linearGradient>
 	</defs>
