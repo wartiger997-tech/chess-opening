@@ -1,0 +1,84 @@
+<script>
+	import { Chess } from 'chess.js';
+	let {
+		fen,
+		orientation = 'w',
+		interactive = false,
+		onMove = () => {},
+		lastMove = null,
+		shake = false,
+		class: cls = ''
+	} = $props();
+
+	const glyphs = { w: { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙' }, b: { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟' } };
+	let selected = $state(null);
+
+	let chess = $derived(new Chess(fen));
+	let turn = $derived(chess.turn());
+	let board = $derived.by(() => {
+		const rows = [];
+		for (let r = 0; r < 8; r++) {
+			for (let f = 0; f < 8; f++) {
+				const file = orientation === 'w' ? f : 7 - f;
+				const rank = orientation === 'w' ? 7 - r : r;
+				const name = String.fromCharCode(97 + file) + (rank + 1);
+				const piece = chess.get(name);
+				rows.push({ name, piece, light: (file + rank) % 2 === 1 });
+			}
+		}
+		return rows;
+	});
+	let legalTargets = $derived.by(() => {
+		if (!selected) return new Set();
+		return new Set(chess.moves({ square: selected, verbose: true }).map((m) => m.to));
+	});
+	let checkSquare = $derived.by(() => {
+		if (!chess.isCheck()) return null;
+		for (const row of board) {
+			if (row.piece?.type === 'K' && row.piece.color === turn) return row.name;
+		}
+		return null;
+	});
+
+	function click(name) {
+		if (!interactive) return;
+		const piece = chess.get(name);
+		if (selected) {
+			if (name === selected) {
+				selected = null;
+				return;
+			}
+			const move = chess.moves({ square: selected, verbose: true }).find((m) => m.to === name);
+			if (move) {
+				onMove(selected, name, move.promotion || 'q');
+				selected = null;
+				return;
+			}
+		}
+		if (piece && piece.color === turn) selected = name;
+		else selected = null;
+	}
+</script>
+
+<div class="{cls} {shake ? 'shake' : ''}">
+	<div class="board-grid relative">
+		{#each board as b}
+			<button
+				type="button"
+				class="relative flex items-center justify-center"
+				class:sq-light={b.light}
+				class:sq-dark={!b.light}
+				class:sq-last={lastMove && (lastMove.from === b.name || lastMove.to === b.name)}
+				class:sq-selected={selected === b.name}
+				class:sq-check={checkSquare === b.name}
+				class:sq-legal={legalTargets.has(b.name)}
+				onclick={() => click(b.name)}
+				aria-label={b.name}
+			>
+				{#if b.piece}
+					<span class="piece" style:color={b.piece.color === 'w' ? '#fff' : '#111'}>{glyphs[b.piece.color][b.piece.type]}</span>
+				{/if}
+			</button>
+		{/each}
+	</div>
+</div>

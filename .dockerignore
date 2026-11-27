@@ -1,0 +1,11 @@
+node_modules
+.svelte-kit
+build
+data
+.git
+.gitignore
+*.md
+.env
+.env.*
+playwright-report
+test-results

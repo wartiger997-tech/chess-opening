@@ -1,0 +1,12 @@
+node_modules
+.svelte-kit
+build
+data
+*.db
+*.db-wal
+*.db-shm
+.env
+.DS_Store
+playwright-report
+test-results
+.vercel
