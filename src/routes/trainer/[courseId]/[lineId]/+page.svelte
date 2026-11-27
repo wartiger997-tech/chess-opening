@@ -2,7 +2,6 @@
 	import { Chess } from 'chess.js';
 	import Chessboard from '$lib/components/Chessboard.svelte';
 	import Icon from '$lib/components/Icon.svelte';
-	import { onMount } from 'svelte';
 
 	let { data } = $props();
 	const { course, line, nextLine, index, total } = data;
@@ -25,8 +24,12 @@
 	let canPlay = $derived(status !== 'done' && chess.turn() === userSide && ply < line.moves.length);
 
 	function applyMove(move) {
-		const m = chess.move(move);
+		// Replace the instance instead of mutating it: Svelte 5 reactivity tracks
+		// the new object, so the board/FEN actually re-render after every move.
+		const next = new Chess(chess.fen());
+		const m = next.move(move);
 		if (!m) return false;
+		chess = next;
 		lastMove = { from: m.from, to: m.to };
 		ply += 1;
 		hint = false;
@@ -85,10 +88,6 @@
 		lastMove = null;
 		saved = false;
 	}
-
-	onMount(() => {
-		// If the course side is Black, White moves first automatically.
-	});
 
 	$effect(() => {
 		if (status === 'done') return;

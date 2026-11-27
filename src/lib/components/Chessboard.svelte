@@ -1,6 +1,8 @@
 <script>
 	import { Chess } from 'chess.js';
 	import ChessPiece from './ChessPiece.svelte';
+	import { fly } from 'svelte/transition';
+
 	let {
 		fen,
 		orientation = 'w',
@@ -12,9 +14,11 @@
 	} = $props();
 
 	let selected = $state(null);
+	let dragFrom = $state(null);
 
 	let chess = $derived(new Chess(fen));
 	let turn = $derived(chess.turn());
+
 	let board = $derived.by(() => {
 		const rows = [];
 		for (let r = 0; r < 8; r++) {
@@ -28,10 +32,12 @@
 		}
 		return rows;
 	});
+
 	let legalTargets = $derived.by(() => {
 		if (!selected) return new Set();
 		return new Set(chess.moves({ square: selected, verbose: true }).map((m) => m.to));
 	});
+
 	let checkSquare = $derived.by(() => {
 		if (!chess.isCheck()) return null;
 		for (const row of board) {
@@ -39,6 +45,16 @@
 		}
 		return null;
 	});
+
+	function attempt(from, to, promotion = 'q') {
+		if (!interactive) return;
+		const move = chess.moves({ square: from, verbose: true }).find((m) => m.to === to);
+		if (!move) return false;
+		onMove(from, to, move.promotion || promotion);
+		selected = null;
+		dragFrom = null;
+		return true;
+	}
 
 	function click(name) {
 		if (!interactive) return;
@@ -48,15 +64,37 @@
 				selected = null;
 				return;
 			}
-			const move = chess.moves({ square: selected, verbose: true }).find((m) => m.to === name);
-			if (move) {
-				onMove(selected, name, move.promotion || 'q');
-				selected = null;
-				return;
-			}
+			if (attempt(selected, name)) return;
 		}
 		if (piece && piece.color === turn) selected = name;
 		else selected = null;
+	}
+
+	function dragStart(event, name) {
+		if (!interactive) return;
+		const piece = chess.get(name);
+		if (!piece || piece.color !== turn) {
+			event.preventDefault();
+			return;
+		}
+		dragFrom = name;
+		selected = name;
+		event.dataTransfer?.setData('text/plain', name);
+		if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+	}
+
+	function dragOver(event) {
+		if (!interactive) return;
+		event.preventDefault();
+		if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+	}
+
+	function drop(event, name) {
+		if (!interactive) return;
+		event.preventDefault();
+		const from = dragFrom || event.dataTransfer?.getData('text/plain');
+		if (from) attempt(from, name);
+		dragFrom = null;
 	}
 </script>
 
@@ -72,11 +110,17 @@
 				class:sq-selected={selected === b.name}
 				class:sq-check={checkSquare === b.name}
 				class:sq-legal={legalTargets.has(b.name)}
+				draggable={interactive && b.piece?.color === turn}
+				ondragstart={(event) => dragStart(event, b.name)}
+				ondragover={dragOver}
+				ondrop={(event) => drop(event, b.name)}
 				onclick={() => click(b.name)}
 				aria-label={b.name}
 			>
 				{#if b.piece}
-					<ChessPiece type={b.piece.type} color={b.piece.color} class="piece-svg" />
+					<span class="piece-wrap" in:fly={{ y: -7, duration: 170 }}>
+						<ChessPiece type={b.piece.type} color={b.piece.color} class="piece-svg" />
+					</span>
 				{/if}
 			</button>
 		{/each}
