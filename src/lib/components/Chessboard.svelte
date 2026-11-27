@@ -27,7 +27,15 @@
 				const rank = orientation === 'w' ? 7 - r : r;
 				const name = String.fromCharCode(97 + file) + (rank + 1);
 				const piece = chess.get(name);
-				rows.push({ name, piece, light: (file + rank) % 2 === 1 });
+				rows.push({
+					name,
+					piece,
+					light: (file + rank) % 2 === 1,
+					showRank: f === 0,
+					showFile: r === 7,
+					coordRank: rank + 1,
+					coordFile: String.fromCharCode(97 + file)
+				});
 			}
 		}
 		return rows;
@@ -117,6 +125,12 @@
 				onclick={() => click(b.name)}
 				aria-label={b.name}
 			>
+				{#if b.showRank}
+					<span class="coord coord-rank" class:coord-light={b.light}>{b.coordRank}</span>
+				{/if}
+				{#if b.showFile}
+					<span class="coord coord-file" class:coord-light={b.light}>{b.coordFile}</span>
+				{/if}
 				{#if b.piece}
 					<span class="piece-wrap" in:fly={{ y: -7, duration: 170 }}>
 						<ChessPiece type={b.piece.type} color={b.piece.color} class="piece-svg" />

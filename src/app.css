@@ -379,3 +379,29 @@ button:focus-visible {
 	background: #0009;
 	transform: scale(1.15);
 }
+
+/* Board coordinates */
+.coord {
+	position: absolute;
+	z-index: 3;
+	pointer-events: none;
+	font-size: clamp(7px, 0.85vw, 11px);
+	font-weight: 900;
+	line-height: 1;
+	opacity: 0.72;
+	text-shadow: 0 1px 0 #00000012;
+}
+.coord-rank {
+	top: 5%;
+	left: 7%;
+}
+.coord-file {
+	right: 7%;
+	bottom: 5%;
+}
+.coord-light {
+	color: #4d7c0f;
+}
+.coord:not(.coord-light) {
+	color: #f7fee7;
+}

@@ -2,6 +2,8 @@
 	import { Chess } from 'chess.js';
 	import Chessboard from '$lib/components/Chessboard.svelte';
 	import Icon from '$lib/components/Icon.svelte';
+	import MoveList from '$lib/components/MoveList.svelte';
+	import ChessPiece from '$lib/components/ChessPiece.svelte';
 
 	let { data } = $props();
 	const { course, line, nextLine, index, total } = data;
@@ -22,6 +24,34 @@
 	let turnName = $derived(chess.turn() === 'w' ? 'White' : 'Black');
 	let expected = $derived(line.moves[ply] || '');
 	let canPlay = $derived(status !== 'done' && chess.turn() === userSide && ply < line.moves.length);
+
+	const START_COUNTS = { p: 8, n: 2, b: 2, r: 2, q: 1, k: 1 };
+	const VALUES = { p: 1, n: 3, b: 3.15, r: 5, q: 9, k: 0 };
+
+	let captured = $derived.by(() => {
+		const counts = { w: { p: 0, n: 0, b: 0, r: 0, q: 0, k: 0 }, b: { p: 0, n: 0, b: 0, r: 0, q: 0, k: 0 } };
+		for (const row of chess.board()) {
+			for (const piece of row) {
+				if (piece) counts[piece.color][piece.type] += 1;
+			}
+		}
+		const out = { w: [], b: [] };
+		for (const type of ['q', 'r', 'b', 'n', 'p']) {
+			for (let i = 0; i < Math.max(0, START_COUNTS[type] - counts.b[type]); i++) out.w.push(type);
+			for (let i = 0; i < Math.max(0, START_COUNTS[type] - counts.w[type]); i++) out.b.push(type);
+		}
+		return out;
+	});
+
+	let material = $derived.by(() => {
+		let score = 0;
+		for (const row of chess.board()) {
+			for (const piece of row) {
+				if (piece) score += (piece.color === 'w' ? 1 : -1) * VALUES[piece.type];
+			}
+		}
+		return score;
+	});
 
 	function applyMove(move) {
 		// Replace the instance instead of mutating it: Svelte 5 reactivity tracks
@@ -196,17 +226,31 @@
 
 		<aside class="space-y-4">
 			<div class="card p-4">
-				<h3 class="text-sm font-black">Moves</h3>
-				<div class="mt-3 max-h-[420px] space-y-1 overflow-auto pr-1 no-scrollbar">
-					{#each line.moves as m, i}
-						<div class="flex items-center gap-3 rounded-lg px-2 py-1.5 text-xs" class:highlight={i === ply - 1} class:text-white={i === ply - 1}>
-							<span class="w-5 text-right font-bold text-[#52525b]">{i % 2 === 0 ? Math.floor(i / 2) + 1 + '.' : ''}</span>
-							<span class="font-bold" class:text-[#71717a]={i >= ply} class:text-[#d4d4d8]={i < ply}>{m}</span>
-							{#if i < ply}<Icon name="check" size={12} class="ml-auto text-emerald-500" />{/if}
-						</div>
-					{/each}
+				<div class="flex items-center justify-between">
+					<h3 class="text-sm font-black text-white">Position</h3>
+					<span class="rounded-md bg-[#101013] px-2 py-1 text-xs font-black tabular-nums ring-1 ring-[#26262b]" class:text-emerald-400={material > 0} class:text-red-400={material < 0}>
+						{material > 0 ? '+' : ''}{material.toFixed(1)}
+					</span>
+				</div>
+				<div class="mt-3 space-y-2">
+					<div class="flex min-h-6 items-center gap-1.5">
+						<span class="w-10 shrink-0 text-[10px] font-bold uppercase tracking-wider text-[#52525b]">White</span>
+						{#each captured.w as type}
+							<ChessPiece {type} color="b" class="h-4 w-4 opacity-80" />
+						{/each}
+						{#if captured.w.length === 0}<span class="text-[10px] text-[#3f3f4a]">—</span>{/if}
+					</div>
+					<div class="flex min-h-6 items-center gap-1.5">
+						<span class="w-10 shrink-0 text-[10px] font-bold uppercase tracking-wider text-[#52525b]">Black</span>
+						{#each captured.b as type}
+							<ChessPiece {type} color="w" class="h-4 w-4 opacity-80" />
+						{/each}
+						{#if captured.b.length === 0}<span class="text-[10px] text-[#3f3f4a]">—</span>{/if}
+					</div>
 				</div>
 			</div>
+
+			<MoveList moves={line.moves} {ply} class="card p-4" />
 
 			<div class="card p-4">
 				<h3 class="text-sm font-black">How this works</h3>
