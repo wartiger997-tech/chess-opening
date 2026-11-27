@@ -1,5 +1,6 @@
 <script>
 	import { Chess } from 'chess.js';
+	import ChessPiece from './ChessPiece.svelte';
 	let {
 		fen,
 		orientation = 'w',
@@ -10,7 +11,6 @@
 		class: cls = ''
 	} = $props();
 
-	const glyphs = { w: { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙' }, b: { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟' } };
 	let selected = $state(null);
 
 	let chess = $derived(new Chess(fen));
@@ -76,7 +76,7 @@
 				aria-label={b.name}
 			>
 				{#if b.piece}
-					<span class="piece" style:color={b.piece.color === 'w' ? '#fff' : '#111'}>{glyphs[b.piece.color][b.piece.type]}</span>
+					<ChessPiece type={b.piece.type} color={b.piece.color} class="piece-svg" />
 				{/if}
 			</button>
 		{/each}

@@ -1,5 +1,4 @@
 @import '@fontsource-variable/nunito';
-@import '@fontsource/noto-sans-symbols-2';
 @import 'tailwindcss';
 
 @theme {
@@ -197,6 +196,7 @@ button:focus-visible {
 	display: grid;
 	box-shadow: 0 24px 60px -30px #000000e6, 0 0 0 1px #ffffff0a inset;
 	grid-template-columns: repeat(8, 1fr);
+	grid-template-rows: repeat(8, 1fr);
 	aspect-ratio: 1;
 	border-radius: 12px;
 	overflow: hidden;
@@ -350,4 +350,23 @@ button:focus-visible {
 	.float-slow {
 		animation: none;
 	}
+}
+
+/* Vector chess pieces */
+.piece-svg {
+	width: 82%;
+	height: 82%;
+	pointer-events: none;
+	position: relative;
+	z-index: 1;
+	filter: drop-shadow(0 2px 1px #00000055);
+}
+
+.sq-legal::after {
+	z-index: 2;
+}
+
+.sq-legal:hover::after {
+	background: #0009;
+	transform: scale(1.15);
 }
