@@ -1,6 +1,7 @@
 <script>
 	import BoardPreview from '$lib/components/BoardPreview.svelte';
 	import Icon from '$lib/components/Icon.svelte';
+	import Tilt from '$lib/components/Tilt.svelte';
 	let { data } = $props();
 	const { course, lines, progress } = data;
 	const pct = $derived(progress.total ? Math.round(((progress.mastered || 0) / progress.total) * 100) : 0);
@@ -21,7 +22,7 @@
 
 	<div class="grid gap-8 lg:grid-cols-[minmax(0,480px)_1fr]">
 		<div>
-			<div class="card p-4">
+			<Tilt class="card p-4">
 				<BoardPreview fen={course.fen} orientation={course.side} />
 				<div class="mt-4 flex items-center justify-between gap-3 px-1">
 					<div class="flex items-center gap-2.5">
@@ -33,7 +34,7 @@
 					</div>
 					<span class="chip"><span class="h-1.5 w-1.5 rounded-full" class:bg-emerald-400={course.side === 'w'} class:bg-sky-400={course.side === 'b'}></span>{course.side === 'w' ? 'White' : 'Black'}</span>
 				</div>
-			</div>
+			</Tilt>
 
 			<div class="card mt-5 p-5">
 				<div class="flex items-center justify-between text-sm">

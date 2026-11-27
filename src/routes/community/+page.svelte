@@ -1,6 +1,7 @@
 <script>
 	import CourseCard from '$lib/components/CourseCard.svelte';
 	import Icon from '$lib/components/Icon.svelte';
+	import Tilt from '$lib/components/Tilt.svelte';
 	let { data } = $props();
 	let sort = $state('hot');
 	let query = $state('');
@@ -52,7 +53,7 @@
 	<div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 		{#each list as course (course.id)}
 			<div class="relative">
-				<CourseCard {course} />
+				<Tilt class="h-full"><CourseCard {course} /></Tilt>
 				<button
 					class="absolute right-5 top-[calc(100%-3.4rem)] z-10 flex items-center gap-1 rounded-full bg-[#101013]/90 px-2.5 py-1 text-[11px] font-bold ring-1 ring-[#2a2a31] backdrop-blur"
 					class:text-[#60a5fa]={course.voted}

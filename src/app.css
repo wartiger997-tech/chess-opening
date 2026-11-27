@@ -1,7 +1,9 @@
+@import '@fontsource-variable/nunito';
+@import '@fontsource/noto-sans-symbols-2';
 @import 'tailwindcss';
 
 @theme {
-	--font-sans: 'Nunito', ui-rounded, system-ui, sans-serif;
+	--font-sans: 'Nunito Variable', 'Nunito', ui-rounded, system-ui, sans-serif;
 	--color-ground: #09090b;
 	--color-panel: #161619;
 	--color-raised: #26262b;
@@ -33,10 +35,27 @@ html {
 
 body {
 	margin: 0;
-	background: var(--ground);
+	background:
+		radial-gradient(1200px 600px at 50% -10%, #1d4ed81f, transparent 60%),
+		radial-gradient(900px 500px at 100% 10%, #7c3aed12, transparent 55%),
+		var(--ground);
 	color: var(--head);
-	font-family: 'Nunito', ui-rounded, system-ui, sans-serif;
+	font-family: 'Nunito Variable', 'Nunito', ui-rounded, system-ui, sans-serif;
 	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
+
+body::before {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background-image:
+		linear-gradient(to right, #ffffff05 1px, transparent 1px),
+		linear-gradient(to bottom, #ffffff05 1px, transparent 1px);
+	background-size: 64px 64px;
+	mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 20%, transparent 75%);
 }
 
 ::selection {
@@ -58,9 +77,10 @@ body {
 }
 
 .card {
-	background: var(--panel);
+	background: linear-gradient(180deg, #1a1a1f 0%, var(--panel) 100%);
 	border: 1px solid var(--edge);
 	border-radius: 20px;
+	box-shadow: 0 1px 0 #ffffff05 inset, 0 18px 40px -28px #000000cc;
 }
 
 .card-hover {
@@ -75,6 +95,7 @@ body {
 
 .btn {
 	display: inline-flex;
+	position: relative;
 	align-items: center;
 	justify-content: center;
 	gap: 8px;
@@ -87,6 +108,14 @@ body {
 
 .btn:active {
 	transform: translateY(1px) scale(0.99);
+}
+
+.btn:focus-visible,
+.input:focus-visible,
+a:focus-visible,
+button:focus-visible {
+	outline: 2px solid #60a5fa;
+	outline-offset: 2px;
 }
 
 .btn-primary {
@@ -166,6 +195,7 @@ body {
 
 .board-grid {
 	display: grid;
+	box-shadow: 0 24px 60px -30px #000000e6, 0 0 0 1px #ffffff0a inset;
 	grid-template-columns: repeat(8, 1fr);
 	aspect-ratio: 1;
 	border-radius: 12px;
@@ -174,13 +204,14 @@ body {
 }
 
 .sq-light {
-	background: #ebecd0;
+	background: #e9edda;
 }
 .sq-dark {
-	background: #6b8e4e;
+	background: #739552;
 }
 
 .piece {
+	font-family: 'Noto Sans Symbols 2', 'DejaVu Sans', 'Segoe UI Symbol', serif;
 	font-size: clamp(20px, 7.2vw, 42px);
 	line-height: 1;
 	display: flex;
@@ -233,4 +264,90 @@ body {
 }
 .highlight {
 	background: #1d4ed826;
+}
+
+
+/* Scrollbars */
+* {
+	scrollbar-width: thin;
+	scrollbar-color: #3a3a44 transparent;
+}
+*::-webkit-scrollbar {
+	width: 10px;
+	height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+	background: #3a3a44;
+	border-radius: 999px;
+	border: 3px solid transparent;
+	background-clip: content-box;
+}
+*::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+/* Reusable section rhythm */
+.section {
+	padding-top: 5rem;
+	padding-bottom: 5rem;
+}
+@media (min-width: 768px) {
+	.section {
+		padding-top: 6rem;
+		padding-bottom: 6rem;
+	}
+}
+
+.section-title {
+	font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.5rem);
+	line-height: 1.08;
+	letter-spacing: -0.03em;
+	font-weight: 900;
+}
+
+.text-balance {
+	text-wrap: balance;
+}
+
+.hero-title {
+	font-size: clamp(2.6rem, 1.4rem + 5.2vw, 4.4rem);
+	line-height: 1.02;
+	letter-spacing: -0.045em;
+	font-weight: 900;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	* {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+/* 3D / floating accents */
+@keyframes floaty {
+	0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+	50% { transform: translate3d(0, -18px, 0) rotate(2deg); }
+}
+
+.float-slow {
+	animation: floaty 8s ease-in-out infinite;
+}
+
+.hero-orb {
+	position: absolute;
+	border-radius: 999px;
+	filter: blur(60px);
+	pointer-events: none;
+}
+
+.tilt-card {
+	transform-style: preserve-3d;
+	will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.float-slow {
+		animation: none;
+	}
 }

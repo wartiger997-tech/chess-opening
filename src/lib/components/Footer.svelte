@@ -1,5 +1,6 @@
 <script>
 	import Icon from './Icon.svelte';
+	import ChessPiece3D from './ChessPiece3D.svelte';
 	const cols = [
 		{ title: 'Product', links: [['Openings', '/openings'], ['Community', '/community'], ['Plans', '/plans'], ['Trainer', '/openings']] },
 		{ title: 'Company', links: [['About', '/about'], ['Contact', '/contact'], ['Careers', '/contact'], ['Press', '/contact']] },
@@ -12,7 +13,7 @@
 		<div class="grid gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]">
 			<div>
 				<a href="/" class="flex items-center gap-2.5">
-					<span class="grid h-9 w-9 place-items-center rounded-xl bg-[#1b1b20] text-lg ring-1 ring-[#33333d]">♞</span>
+					<span class="grid h-9 w-9 place-items-center rounded-xl bg-[#1b1b20] ring-1 ring-[#33333d]"><ChessPiece3D id="footer-knight" class="h-6 w-6" /></span>
 					<span class="text-[19px] font-black">ChessReps</span>
 				</a>
 				<p class="mt-4 max-w-xs text-sm leading-relaxed text-[#a1a1aa]">

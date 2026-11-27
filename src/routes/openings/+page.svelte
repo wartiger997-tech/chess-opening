@@ -1,6 +1,7 @@
 <script>
 	import CourseCard from '$lib/components/CourseCard.svelte';
 	import Icon from '$lib/components/Icon.svelte';
+	import Tilt from '$lib/components/Tilt.svelte';
 	let { data } = $props();
 	let query = $state('');
 	let side = $state('all');
@@ -62,7 +63,7 @@
 	<p class="mt-6 text-xs font-bold text-[#71717a]">{courses.length} courses</p>
 	<div class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 		{#each courses as course (course.id)}
-			<CourseCard {course} progress={data.progress?.[course.id]} />
+			<Tilt class="h-full"><CourseCard {course} progress={data.progress?.[course.id]} /></Tilt>
 		{/each}
 	</div>
 	{#if courses.length === 0}

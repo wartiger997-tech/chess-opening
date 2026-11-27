@@ -1,5 +1,6 @@
 <script>
 	import Icon from './Icon.svelte';
+	import ChessPiece3D from './ChessPiece3D.svelte';
 	import { page } from '$app/state';
 
 	let { data } = $props();
@@ -16,7 +17,7 @@
 <header class="sticky top-0 z-50 border-b border-[#1f1f25] bg-[#09090b]/85 backdrop-blur-xl">
 	<div class="page-shell flex h-16 items-center justify-between gap-4">
 		<a href="/" class="flex items-center gap-2.5">
-			<span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-b from-[#26262b] to-[#161619] text-lg ring-1 ring-[#33333d]">♞</span>
+			<span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-b from-[#26262b] to-[#161619] ring-1 ring-[#33333d]"><ChessPiece3D id="nav-knight" class="h-6 w-6" /></span>
 			<span class="text-[19px] font-black tracking-tight">ChessReps</span>
 		</a>
 
